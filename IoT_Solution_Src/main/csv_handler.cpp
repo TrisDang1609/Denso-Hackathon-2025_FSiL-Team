@@ -64,7 +64,7 @@ esp_err_t save_csv_default(const char* file_data, size_t data_size, const char* 
     return save_csv(file_data, data_size, default_filename);
 }
 
-esp_err_t read_csv(const char* filename)
+esp_err_t log_csv_header(const char* filename)
 {
     if (filename == NULL) {
         ESP_LOGE(TAG, "Filename is NULL");
@@ -72,10 +72,10 @@ esp_err_t read_csv(const char* filename)
     }
 
     // Construct full file path
-    char filepath[280];  // Increased buffer size
+    char filepath[280];
     snprintf(filepath, sizeof(filepath), "%s/%s", STORAGE_BASE_PATH, filename);
 
-    ESP_LOGI(TAG, "Reading CSV file: %s", filepath);
+    ESP_LOGI(TAG, "Previewing CSV file header: %s", filepath);
 
     // Open file for reading
     FILE* f = fopen(filepath, "r");
@@ -89,20 +89,28 @@ esp_err_t read_csv(const char* filename)
     long file_size = ftell(f);
     fseek(f, 0, SEEK_SET);
 
-    ESP_LOGI(TAG, "=== CSV File Content (%ld bytes) ===", file_size);
+    ESP_LOGI(TAG, "=== CSV Header Preview (First 10 lines) ===");
     ESP_LOGI(TAG, "Filename: %s", filename);
-    ESP_LOGI(TAG, "--- Begin Content ---");
+    ESP_LOGI(TAG, "File size: %ld bytes", file_size);
+    ESP_LOGI(TAG, "--- Begin Header ---");
 
-    // Read and print line by line
+    // Read and print first 10 lines only
     char line[256];
     int line_num = 1;
-    while (fgets(line, sizeof(line), f) != NULL) {
+    const int MAX_PREVIEW_LINES = 10;
+    
+    while (fgets(line, sizeof(line), f) != NULL && line_num <= MAX_PREVIEW_LINES) {
         // Remove newline
         line[strcspn(line, "\n")] = 0;
         ESP_LOGI(TAG, "[%02d] %s", line_num++, line);
     }
 
-    ESP_LOGI(TAG, "--- End Content ---");
+    // Check if there are more lines
+    if (fgets(line, sizeof(line), f) != NULL) {
+        ESP_LOGI(TAG, "... (more lines available, %ld bytes total)", file_size);
+    }
+
+    ESP_LOGI(TAG, "--- End Header ---");
     fclose(f);
 
     return ESP_OK;

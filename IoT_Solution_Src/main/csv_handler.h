@@ -48,14 +48,20 @@ esp_err_t save_csv(const char* file_data, size_t data_size, const char* custom_f
 esp_err_t save_csv_default(const char* file_data, size_t data_size, const char* default_filename);
 
 /**
- * @brief Read and display entire CSV file content
+ * @brief Log CSV file header (first 10 lines preview)
  * 
- * Reads the entire CSV file and prints it to the console for verification.
+ * Reads and logs only the first 10 lines of a CSV file for quick verification.
+ * Designed to be called immediately after file reception for data integrity check.
  * 
  * @param filename CSV filename (e.g., "sensor_log_001.csv")
  * @return ESP_OK on success
+ * 
+ * Example:
+ *   // After saving CSV file
+ *   save_csv(data, size, "sensor.csv");
+ *   log_csv_header("sensor.csv");  // Preview first 10 lines
  */
-esp_err_t read_csv(const char* filename);
+esp_err_t log_csv_header(const char* filename);
 
 /**
  * @brief List all CSV files in storage

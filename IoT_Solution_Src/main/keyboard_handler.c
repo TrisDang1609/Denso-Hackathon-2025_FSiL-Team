@@ -1,6 +1,8 @@
 #include "keyboard_handler.h" // Header file for keyboard handling functions
 
 #include <stdio.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "class/hid/hid_device.h" // lib for HID
 //#include "hid.h" // for HID keycode definitions
 
@@ -92,9 +94,13 @@ void send_one_char(char c){
     uint8_t keycode[6] = {0};
     keycode[0] = key;
 
-    // Send press with proper modifier (e.g., Shift for 'C') and release after a short delay
-    tud_hid_keyboard_report(HID_ITF_PROTOCOL_KEYBOARD, modifiers, keycode);
-    tud_hid_keyboard_report(HID_ITF_PROTOCOL_KEYBOARD, 0, NULL);
+    // Press key
+    tud_hid_n_keyboard_report(HID_ITF_PROTOCOL_KEYBOARD, 0, modifiers, keycode);
+    vTaskDelay(pdMS_TO_TICKS(20));  // Hold key for 20ms
+    
+    // Release key
+    tud_hid_n_keyboard_report(HID_ITF_PROTOCOL_KEYBOARD, 0, 0, NULL);
+    vTaskDelay(pdMS_TO_TICKS(30));  // Wait 30ms before next key
 }
 
 void send_string(const char* str) {
@@ -102,5 +108,41 @@ void send_string(const char* str) {
     for (const char* p = str; *p; ++p) {
         send_one_char(*p);
     }
+}
+
+void send_win_key(uint8_t key) {
+    // Ensure HID interface is ready
+    if (!tud_hid_ready()) {
+        return;
+    }
+
+    uint8_t keycode[6] = {0};
+    keycode[0] = key;
+
+    // Press Windows + key together (hold both keys)
+    // 0x08 = Left GUI (Windows key)
+    tud_hid_n_keyboard_report(HID_ITF_PROTOCOL_KEYBOARD, 0, 0x08, keycode);
+    
+    // Small delay to ensure the key combination is registered
+    vTaskDelay(pdMS_TO_TICKS(50));
+    
+    // Release all keys
+    tud_hid_n_keyboard_report(HID_ITF_PROTOCOL_KEYBOARD, 0, 0, NULL);
+}
+
+void send_enter(void) {
+    if (!tud_hid_ready()) {
+        return;
+    }
+
+    uint8_t keycode[6] = {0};
+    keycode[0] = HID_KEY_ENTER;
+
+    // Press Enter
+    tud_hid_n_keyboard_report(HID_ITF_PROTOCOL_KEYBOARD, 0, 0, keycode);
+    vTaskDelay(pdMS_TO_TICKS(20));  // Hold key for 20ms
+    
+    // Release Enter
+    tud_hid_n_keyboard_report(HID_ITF_PROTOCOL_KEYBOARD, 0, 0, NULL);
 }
 

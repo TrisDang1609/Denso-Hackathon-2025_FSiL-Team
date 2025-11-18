@@ -3,7 +3,7 @@
 ## Executive Summary
 
 ### Problem Statement
-Field survey conducted at DENSO Factory revealed that 70-80% of production lines lack automated data transfer capabilities due to legacy system constraints, including Windows compatibility issues and insufficient network infrastructure (LAN/WLAN connectivity).
+Field surveys conducted at DENSO Factory revealed that 70-80% of production lines lack automated data transfer capabilities due to legacy system constraints, including Windows compatibility issues and insufficient network infrastructure (LAN/WLAN connectivity). However, in this era of IoT and AI, the inability to automatically collect data presents a significant operational challenge. The FSiL Team has developed an easy-to-use device that solves this problem without requiring hardware upgrades, device replacements, or system modifications. Simply plug it in, and automated data collection begins immediately.
 
 ### Solution Overview
 This document describes a hardware-based data acquisition and transfer system designed to bridge the gap between legacy production equipment and modern data infrastructure.
@@ -250,5 +250,14 @@ For implementation details and API documentation, refer to source code header fi
 
 ---
 
+<div align="center">
+
+Made by FSiL Team with ❤️
+
+</div>
+
+---
+
 *Document Version: 1.0*  
 *Last Updated: November 16, 2025*
+
